@@ -101,12 +101,21 @@ def escolher_lista_clientes():
 
 def carregar_categorias_flat():
     """
-    Carrega categorias.json e retorna lista flat apenas de categorias folha
+    Busca categorias da API e retorna lista flat apenas de categorias folha
     (sem filhos), que sao as unicas aceitas pela API.
     """
-    caminho = getattr(config, "CATEGORIAS_JSON_PATH", "data/categorias.json")
-    with open(caminho, "r", encoding="utf-8") as f:
-        dados = json.load(f)
+    api = GranatumClient()
+    api.silent = True
+    dados = api.get("categorias")
+    
+    if not dados:
+        # Fallback para o arquivo local se a API falhar
+        caminho = getattr(config, "CATEGORIAS_JSON_PATH", "data/categorias.json")
+        try:
+            with open(caminho, "r", encoding="utf-8") as f:
+                dados = json.load(f)
+        except Exception:
+            dados = []
 
     categorias = []
     for cat in dados:
@@ -209,11 +218,20 @@ def _flatten_centros_custo(itens, prefixo=""):
 
 def carregar_centros_custo_flat():
     """
-    Carrega centros_de_custo.json e retorna lista flat apenas de folhas.
+    Busca centros de custo da API e retorna lista flat apenas de folhas.
     """
-    caminho = getattr(config, "CENTROS_CUSTO_JSON_PATH", "data/centros_de_custo.json")
-    with open(caminho, "r", encoding="utf-8") as f:
-        dados = json.load(f)
+    api = GranatumClient()
+    api.silent = True
+    dados = api.get("centros_custo_lucro")
+    
+    if not dados:
+        # Fallback para arquivo local
+        caminho = getattr(config, "CENTROS_CUSTO_JSON_PATH", "data/centros_de_custo.json")
+        try:
+            with open(caminho, "r", encoding="utf-8") as f:
+                dados = json.load(f)
+        except Exception:
+            dados = []
 
     centros = _flatten_centros_custo(dados)
     centros.sort(key=lambda c: c["descricao"])

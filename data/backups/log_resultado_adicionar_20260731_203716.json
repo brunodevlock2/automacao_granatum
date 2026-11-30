@@ -1,0 +1,659 @@
+{
+    "data_execucao": "2026-07-31 20:37:15",
+    "operacao": "ADICIONAR_LANCAMENTO",
+    "item_adicionado": {
+        "descricao": "Taxa de Alimentação - Escala Anual 22 de Julho de 2026 (R$14,00 por pessoa)",
+        "categoria_id": 2401581,
+        "valor": 14.0,
+        "centro_custo_lucro_id": 308906
+    },
+    "periodo": {
+        "data_inicio": "2026-08-01",
+        "data_fim": "2026-08-31"
+    },
+    "cobrancas_recriadas": 64,
+    "cobrancas_com_falha": 0,
+    "total_lancamentos": 905,
+    "clientes_impactados": 61,
+    "lista_clientes": [
+        3146754,
+        3720323,
+        3146756,
+        3146758,
+        3805703,
+        3146760,
+        3146761,
+        3830922,
+        3146763,
+        3146764,
+        3146766,
+        3679765,
+        3210136,
+        3146650,
+        3146656,
+        3953697,
+        3146661,
+        3146662,
+        3146664,
+        3146666,
+        3146669,
+        3146670,
+        3146673,
+        3371061,
+        3146678,
+        3146679,
+        3146680,
+        3146684,
+        3146685,
+        3146688,
+        3146689,
+        3146690,
+        3146694,
+        3146695,
+        3146696,
+        3146697,
+        3146698,
+        3146699,
+        3146702,
+        3146703,
+        3146708,
+        3146710,
+        3146715,
+        3146716,
+        3146717,
+        3146719,
+        3146721,
+        3146725,
+        3146726,
+        3146729,
+        3146730,
+        3146731,
+        3146732,
+        3146736,
+        3146743,
+        3146740,
+        3542643,
+        3542647,
+        3146745,
+        3146749,
+        3146751
+    ],
+    "detalhes": [
+        {
+            "cobranca_id_original": 3137451,
+            "cobranca_id_novo": 3736366,
+            "cliente_id": 3146650,
+            "cliente_nome": "Adilson Barbosa de Oliveira - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "787.53"
+        },
+        {
+            "cobranca_id_original": 3131912,
+            "cobranca_id_novo": 3736367,
+            "cliente_id": 3146656,
+            "cliente_nome": "Alexandre Spoladore - Casal",
+            "status": "OK",
+            "itens_count": 19,
+            "valor_novo": "892.53"
+        },
+        {
+            "cobranca_id_original": 3132382,
+            "cobranca_id_novo": 3736368,
+            "cliente_id": 3146661,
+            "cliente_nome": "Anderson de Marco Silva - Casal",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "622.53"
+        },
+        {
+            "cobranca_id_original": 3132541,
+            "cobranca_id_novo": 3736369,
+            "cliente_id": 3146662,
+            "cliente_nome": "Antônio Carlos Ribeiro - Casal",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "671.53"
+        },
+        {
+            "cobranca_id_original": 3132774,
+            "cobranca_id_novo": 3736370,
+            "cliente_id": 3146664,
+            "cliente_nome": "Aquiles Gobbi Fernandes",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "351.21"
+        },
+        {
+            "cobranca_id_original": 3137873,
+            "cobranca_id_novo": 3736371,
+            "cliente_id": 3146666,
+            "cliente_nome": "Beatriz de Castro Fernandes",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "266.21"
+        },
+        {
+            "cobranca_id_original": 3717593,
+            "cobranca_id_novo": 3736372,
+            "cliente_id": 3953697,
+            "cliente_nome": "Bruna Sampaio Defendi",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "316.21"
+        },
+        {
+            "cobranca_id_original": 3118575,
+            "cobranca_id_novo": 3736373,
+            "cliente_id": 3146669,
+            "cliente_nome": "Bruno André Scatena - Casal",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "537.53"
+        },
+        {
+            "cobranca_id_original": 3133208,
+            "cobranca_id_novo": 3736374,
+            "cliente_id": 3146670,
+            "cliente_nome": "Bruno Pereira dos Santos - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "427.27"
+        },
+        {
+            "cobranca_id_original": 3134015,
+            "cobranca_id_novo": 3736375,
+            "cliente_id": 3146673,
+            "cliente_nome": "Carlos Underberg Belchior Santana - Casal",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "458.72"
+        },
+        {
+            "cobranca_id_original": 3136122,
+            "cobranca_id_novo": 3736376,
+            "cliente_id": 3146678,
+            "cliente_nome": "Dagoberto Dias de Almeida Junior - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "800.53"
+        },
+        {
+            "cobranca_id_original": 3569119,
+            "cobranca_id_novo": 3736377,
+            "cliente_id": 3830922,
+            "cliente_nome": "Daniel Davi Ribeiro",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "108.21"
+        },
+        {
+            "cobranca_id_original": 3717874,
+            "cobranca_id_novo": 3736378,
+            "cliente_id": 3146679,
+            "cliente_nome": "Daniel Jorge Pereira Telles - Casal",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "865.53"
+        },
+        {
+            "cobranca_id_original": 3120621,
+            "cobranca_id_novo": 3736379,
+            "cliente_id": 3146684,
+            "cliente_nome": "Danilo Pereira Portela",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "251.21"
+        },
+        {
+            "cobranca_id_original": 3122559,
+            "cobranca_id_novo": 3736380,
+            "cliente_id": 3146685,
+            "cliente_nome": "Dario Fejgelman",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "369.21"
+        },
+        {
+            "cobranca_id_original": 3126335,
+            "cobranca_id_novo": 3736381,
+            "cliente_id": 3146688,
+            "cliente_nome": "Diego Rodrigo Barbosa de Oliveira - Casal",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "696.53"
+        },
+        {
+            "cobranca_id_original": 3126411,
+            "cobranca_id_novo": 3736382,
+            "cliente_id": 3146689,
+            "cliente_nome": "Diogo Freitas Pinto - Casal",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "709.03"
+        },
+        {
+            "cobranca_id_original": 3126484,
+            "cobranca_id_novo": 3736383,
+            "cliente_id": 3146690,
+            "cliente_nome": "Eloísa da Rosa Ferro",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "307.21"
+        },
+        {
+            "cobranca_id_original": 3133354,
+            "cobranca_id_novo": 3736384,
+            "cliente_id": 3146694,
+            "cliente_nome": "Felipe Marques Defendi",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "246.21"
+        },
+        {
+            "cobranca_id_original": 3720908,
+            "cobranca_id_novo": 3736385,
+            "cliente_id": 3146694,
+            "cliente_nome": "Felipe Marques Defendi",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "257.21"
+        },
+        {
+            "cobranca_id_original": 3165656,
+            "cobranca_id_novo": 3736386,
+            "cliente_id": 3210136,
+            "cliente_nome": "Fernando Guilherme Mayer - Casal",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "562.53"
+        },
+        {
+            "cobranca_id_original": 3136638,
+            "cobranca_id_novo": 3736387,
+            "cliente_id": 3146695,
+            "cliente_nome": "Filipe Marques Fernandes da Silva",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "307.21"
+        },
+        {
+            "cobranca_id_original": 3133428,
+            "cobranca_id_novo": 3736388,
+            "cliente_id": 3146696,
+            "cliente_nome": "Filipe Martins Gonçalves",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "396.21"
+        },
+        {
+            "cobranca_id_original": 3133501,
+            "cobranca_id_novo": 3736389,
+            "cliente_id": 3146697,
+            "cliente_nome": "Flavia Diana Pereira",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "301.21"
+        },
+        {
+            "cobranca_id_original": 3496761,
+            "cobranca_id_novo": 3736390,
+            "cliente_id": 3720323,
+            "cliente_nome": "Fátima Lorenzo",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "268.21"
+        },
+        {
+            "cobranca_id_original": 3133647,
+            "cobranca_id_novo": 3736391,
+            "cliente_id": 3146698,
+            "cliente_nome": "Gabriel Eduardo Bezerra",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "381.21"
+        },
+        {
+            "cobranca_id_original": 3210692,
+            "cobranca_id_novo": 3736392,
+            "cliente_id": 3146699,
+            "cliente_nome": "Geovane Ponciano Ferreira",
+            "status": "OK",
+            "itens_count": 10,
+            "valor_novo": "233.21"
+        },
+        {
+            "cobranca_id_original": 3136199,
+            "cobranca_id_novo": 3736393,
+            "cliente_id": 3146702,
+            "cliente_nome": "Guilherme Selerges Barbosa Louzada",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "308.21"
+        },
+        {
+            "cobranca_id_original": 3137079,
+            "cobranca_id_novo": 3736394,
+            "cliente_id": 3146703,
+            "cliente_nome": "Heitor Barros Spoladore",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "307.21"
+        },
+        {
+            "cobranca_id_original": 3553692,
+            "cobranca_id_novo": 3736395,
+            "cliente_id": 3805703,
+            "cliente_nome": "Igor da Fonseca Palmieri",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "277.21"
+        },
+        {
+            "cobranca_id_original": 3340487,
+            "cobranca_id_novo": 3736396,
+            "cliente_id": 3542647,
+            "cliente_nome": "Isaac Toledo Dull",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "242.21"
+        },
+        {
+            "cobranca_id_original": 3136272,
+            "cobranca_id_novo": 3736397,
+            "cliente_id": 3146708,
+            "cliente_nome": "João Felipe Domingues Bezerra - Casal",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "419.53"
+        },
+        {
+            "cobranca_id_original": 3136345,
+            "cobranca_id_novo": 3736398,
+            "cliente_id": 3146710,
+            "cliente_nome": "João Mateus do Nascimento Neto - Casal",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "686.53"
+        },
+        {
+            "cobranca_id_original": 3124077,
+            "cobranca_id_novo": 3736399,
+            "cliente_id": 3146715,
+            "cliente_nome": "Kashi Luis dos Santos Galvão - Casal",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "610.69"
+        },
+        {
+            "cobranca_id_original": 3124206,
+            "cobranca_id_novo": 3736400,
+            "cliente_id": 3146716,
+            "cliente_nome": "Laiz Aloma Fernandes Silva",
+            "status": "OK",
+            "itens_count": 12,
+            "valor_novo": "236.21"
+        },
+        {
+            "cobranca_id_original": 3124348,
+            "cobranca_id_novo": 3736401,
+            "cliente_id": 3146717,
+            "cliente_nome": "Larissa Louro Barbosa",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "335.36"
+        },
+        {
+            "cobranca_id_original": 3124861,
+            "cobranca_id_novo": 3736402,
+            "cliente_id": 3146721,
+            "cliente_nome": "Lucas Carvalho Vega",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "268.21"
+        },
+        {
+            "cobranca_id_original": 3291020,
+            "cobranca_id_novo": 3736403,
+            "cliente_id": 3371061,
+            "cliente_nome": "Lucas Marques Meneses",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "256.00"
+        },
+        {
+            "cobranca_id_original": 3165395,
+            "cobranca_id_novo": 3736404,
+            "cliente_id": 3146725,
+            "cliente_nome": "Luis Fernando Barra",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "421.21"
+        },
+        {
+            "cobranca_id_original": 3125811,
+            "cobranca_id_novo": 3736405,
+            "cliente_id": 3146726,
+            "cliente_nome": "Luis Fernando Giesteira - Casal",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "640.53"
+        },
+        {
+            "cobranca_id_original": 3130088,
+            "cobranca_id_novo": 3736406,
+            "cliente_id": 3146729,
+            "cliente_nome": "Luiz Carlos de Almeida Ferro - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "932.53"
+        },
+        {
+            "cobranca_id_original": 3130160,
+            "cobranca_id_novo": 3736407,
+            "cliente_id": 3146730,
+            "cliente_nome": "Luiz Fernando Sacramento de Melo - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "462.53"
+        },
+        {
+            "cobranca_id_original": 3717876,
+            "cobranca_id_novo": 3736408,
+            "cliente_id": 3146730,
+            "cliente_nome": "Luiz Fernando Sacramento de Melo - Casal",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "502.53"
+        },
+        {
+            "cobranca_id_original": 3124533,
+            "cobranca_id_novo": 3736409,
+            "cliente_id": 3146719,
+            "cliente_nome": "Lívia Franchin Ramos",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "177.09"
+        },
+        {
+            "cobranca_id_original": 3565552,
+            "cobranca_id_novo": 3736410,
+            "cliente_id": 3146731,
+            "cliente_nome": "Marcia Couto Geraldi",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "284.21"
+        },
+        {
+            "cobranca_id_original": 3130307,
+            "cobranca_id_novo": 3736411,
+            "cliente_id": 3146732,
+            "cliente_nome": "Marcos Domingos Yoshihissa Higa - Casal",
+            "status": "OK",
+            "itens_count": 19,
+            "valor_novo": "882.53"
+        },
+        {
+            "cobranca_id_original": 3130615,
+            "cobranca_id_novo": 3736412,
+            "cliente_id": 3146736,
+            "cliente_nome": "Maurício dos Santos Corso - Casal",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "653.53"
+        },
+        {
+            "cobranca_id_original": 3189293,
+            "cobranca_id_novo": 3736413,
+            "cliente_id": 3146740,
+            "cliente_nome": "Morena Selerges Barbosa Louzada",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "339.21"
+        },
+        {
+            "cobranca_id_original": 3119407,
+            "cobranca_id_novo": 3736414,
+            "cliente_id": 3146743,
+            "cliente_nome": "Nelson Jesus Sudan Bezerra - Casal",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "812.53"
+        },
+        {
+            "cobranca_id_original": 3120103,
+            "cobranca_id_novo": 3736415,
+            "cliente_id": 3146745,
+            "cliente_nome": "Pedro Henrique Vilares da Silva Kistemann - Casal",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "650.53"
+        },
+        {
+            "cobranca_id_original": 3120400,
+            "cobranca_id_novo": 3736416,
+            "cliente_id": 3146749,
+            "cliente_nome": "Reny Chagas Pinto",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "222.24"
+        },
+        {
+            "cobranca_id_original": 3120546,
+            "cobranca_id_novo": 3736417,
+            "cliente_id": 3146751,
+            "cliente_nome": "Roberto Richa Romano - Casal",
+            "status": "OK",
+            "itens_count": 17,
+            "valor_novo": "628.53"
+        },
+        {
+            "cobranca_id_original": 3722509,
+            "cobranca_id_novo": 3736418,
+            "cliente_id": 3146751,
+            "cliente_nome": "Roberto Richa Romano - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "600.53"
+        },
+        {
+            "cobranca_id_original": 3120876,
+            "cobranca_id_novo": 3736419,
+            "cliente_id": 3146754,
+            "cliente_nome": "Ronaldo Gonçalves Lorenzo",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "404.21"
+        },
+        {
+            "cobranca_id_original": 3120957,
+            "cobranca_id_novo": 3736420,
+            "cliente_id": 3146756,
+            "cliente_nome": "Sandro Luiz Galvão de França - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "648.53"
+        },
+        {
+            "cobranca_id_original": 3340414,
+            "cobranca_id_novo": 3736422,
+            "cliente_id": 3542643,
+            "cliente_nome": "Simone de Oliveira da Silva",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "88.08"
+        },
+        {
+            "cobranca_id_original": 3121198,
+            "cobranca_id_novo": 3736423,
+            "cliente_id": 3146758,
+            "cliente_nome": "Sonia Regina Giusti",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "349.21"
+        },
+        {
+            "cobranca_id_original": 3478748,
+            "cobranca_id_novo": 3736424,
+            "cliente_id": 3679765,
+            "cliente_nome": "Tania Andreia Uczay",
+            "status": "OK",
+            "itens_count": 11,
+            "valor_novo": "117.21"
+        },
+        {
+            "cobranca_id_original": 3121347,
+            "cobranca_id_novo": 3736425,
+            "cliente_id": 3146760,
+            "cliente_nome": "Taynan Mina Muniz",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "481.21"
+        },
+        {
+            "cobranca_id_original": 3121420,
+            "cobranca_id_novo": 3736426,
+            "cliente_id": 3146761,
+            "cliente_nome": "Thalles Janones da Silva",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "346.21"
+        },
+        {
+            "cobranca_id_original": 3304597,
+            "cobranca_id_novo": 3736427,
+            "cliente_id": 3146763,
+            "cliente_nome": "Vitor Rocha Storti",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "316.21"
+        },
+        {
+            "cobranca_id_original": 3121644,
+            "cobranca_id_novo": 3736428,
+            "cliente_id": 3146764,
+            "cliente_nome": "Vítor Steiner Corso",
+            "status": "OK",
+            "itens_count": 13,
+            "valor_novo": "362.21"
+        },
+        {
+            "cobranca_id_original": 3134627,
+            "cobranca_id_novo": 3736429,
+            "cliente_id": 3146680,
+            "cliente_nome": "Daniel Lopes Alves",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "345.21"
+        },
+        {
+            "cobranca_id_original": 3121822,
+            "cobranca_id_novo": 3736430,
+            "cliente_id": 3146766,
+            "cliente_nome": "Weliton do Nascimento",
+            "status": "OK",
+            "itens_count": 14,
+            "valor_novo": "328.21"
+        }
+    ]
+}

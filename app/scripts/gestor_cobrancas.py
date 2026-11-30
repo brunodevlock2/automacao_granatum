@@ -245,35 +245,90 @@ class GestorCobrancas:
         if self._categorias_pai is not None:
             return self._categorias_pai
 
-        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/categorias.json")
-        try:
-            with open(caminho, "r", encoding="utf-8") as f:
-                dados = json.load(f)
-        except FileNotFoundError:
-            print("  AVISO: categorias.json nao encontrado. Validacao de categorias desativada.")
-            self._categorias_pai = {}
-            return self._categorias_pai
+        # Prefere a API (fonte da verdade); o categorias.json local pode estar desatualizado
+        dados = self._api_get("categorias")
+        if not dados:
+            caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/categorias.json")
+            try:
+                with open(caminho, "r", encoding="utf-8") as f:
+                    dados = json.load(f)
+                print("  AVISO: usando categorias.json local (API indisponivel).")
+            except FileNotFoundError:
+                print("  AVISO: categorias nao disponiveis. Validacao de categorias desativada.")
+                self._categorias_pai = {}
+                return self._categorias_pai
 
         mapa = {}
-        for cat in dados:
-            filhas = cat.get("categorias_filhas", [])
-            if filhas:
-                mapa[cat["id"]] = {
-                    "descricao": cat["descricao"],
-                    "filhas": [{"id": f["id"], "descricao": f["descricao"]} for f in filhas],
-                }
+
+        def percorrer(cats):
+            for cat in cats:
+                filhas = cat.get("categorias_filhas") or []
+                if filhas:
+                    mapa[cat["id"]] = {
+                        "descricao": cat["descricao"],
+                        "filhas": [{"id": f["id"], "descricao": f["descricao"]} for f in filhas],
+                    }
+                    percorrer(filhas)
+
+        percorrer(dados)
         self._categorias_pai = mapa
         return mapa
 
-    def _validar_categorias_itens(self, itens_lista):
+    def _itens_com_categoria_pai(self, itens_lista):
+        """Retorna os itens cuja categoria tem filhas (a API recusa lancamentos nelas)."""
+        mapa_pai = self._carregar_mapa_categorias_pai()
+        return [i for i in itens_lista if int(i.get("categoria_id", 0)) in mapa_pai]
+
+    def _validar_categoria_novo_item(self, novo_item, auto_confirm=False):
         """
-        Verifica se algum item usa categoria pai (que tem filhas).
-        O usuario pediu para PERMITIR usar qualquer categoria.
-        Entao, apenas retornamos a lista original sem bloquear.
-        A API que decida se aceita ou nao.
+        Garante que o item novo nao usa categoria pai, ANTES de qualquer alteracao.
+        Modo interativo: permite escolher uma subcategoria. Retorna True se OK.
         """
-        # Bypass completo solicitado pelo usuario
-        return itens_lista
+        mapa_pai = self._carregar_mapa_categorias_pai()
+        cat_id = int(novo_item.get("categoria_id", 0))
+        if cat_id not in mapa_pai:
+            return True
+
+        info = mapa_pai[cat_id]
+        print(f"\n  ERRO: a categoria '{info['descricao']}' (ID {cat_id}) tem subcategorias "
+              f"e a API nao aceita lancamentos nela.")
+        print("  Subcategorias disponiveis:")
+        for f in info["filhas"]:
+            print(f"    {f['id']} - {f['descricao']}")
+
+        if auto_confirm:
+            print("  Operacao cancelada. Nenhuma cobranca foi alterada.")
+            return False
+
+        while True:
+            escolha = input("  ID da subcategoria (Enter = cancelar): ").strip()
+            if not escolha:
+                print("  Operacao cancelada. Nenhuma cobranca foi alterada.")
+                return False
+            if escolha.isdigit() and int(escolha) not in mapa_pai:
+                novo_item["categoria_id"] = int(escolha)
+                print(f"  Categoria alterada para {escolha}.")
+                return True
+            print("  ID invalido (ou tambem e categoria pai). Tente novamente.")
+
+    def _restaurar_cobranca(self, cobranca_original, lancamentos_originais, dias_para_emissao=None):
+        """
+        Recria a cobranca com os itens originais (rollback apos delete bem-sucedido
+        e recriacao com falha). Retorna o dict da nova cobranca ou None.
+        """
+        itens = [self._lancamento_para_item(l) for l in lancamentos_originais
+                 if not self._is_taxa_automatica_boleto(l)]
+        if not itens:
+            return None
+        print(f"  ↩ Restaurando cobranca original (cliente {cobranca_original['cliente_id']})...")
+        payload = self._montar_payload_cobranca(cobranca_original, itens, dias_para_emissao)
+        resultado = self._api_post("cobrancas", payload)
+        if resultado and isinstance(resultado, dict) and resultado.get("id"):
+            print(f"    Restaurada: ID {resultado['id']}, valor R${resultado.get('valor', '?')}")
+            return resultado
+        print(f"    !!! FALHA AO RESTAURAR. Recrie manualmente a partir do backup "
+              f"(cobranca original {cobranca_original['id']}).")
+        return None
 
     # =============================================
     #  Acoes na API (delete / create cobranca)
@@ -444,7 +499,7 @@ class GestorCobrancas:
 
     def adicionar_lancamento_a_cobrancas(self, clientes_ids, data_inicio, data_fim,
                                           novo_item, conta_id=None, mapa_clientes=None,
-                                          dias_para_emissao=None):
+                                          dias_para_emissao=None, auto_confirm=False):
         """
         Adiciona um lancamento a cobrancas existentes.
 
@@ -461,10 +516,18 @@ class GestorCobrancas:
 
         resumo = {
             "processadas": 0, "sucesso": 0, "falhas": 0,
+            "restauradas": 0,
             "clientes_impactados": set(),
             "total_lancamentos": 0,
             "detalhes": [],
         }
+
+        # === PASSO 0: Validar categoria do novo item (antes de qualquer alteracao) ===
+        print("\n=== PASSO 0: Validando categoria do novo item ===")
+        if not self._validar_categoria_novo_item(novo_item, auto_confirm):
+            resumo["cancelado"] = "categoria_pai"
+            return resumo
+        print("  Categoria OK.")
 
         # === PASSO 1: Buscar cobrancas ===
         print("\n=== PASSO 1: Buscando cobrancas ===")
@@ -502,7 +565,11 @@ class GestorCobrancas:
             print(f"  -> Cobranca {cob['id']} | Cliente {cob['cliente_id']} | "
                   f"R${cob['valor']} | {qtd} lancamento(s)")
 
-        confirmacao = input("\nDigite 'SIM' para prosseguir: ")
+        if auto_confirm:
+            confirmacao = "SIM"
+        else:
+            confirmacao = input("\nDigite 'SIM' para prosseguir: ")
+            
         if confirmacao != "SIM":
             print("Operacao cancelada pelo usuario.")
             return resumo
@@ -534,15 +601,19 @@ class GestorCobrancas:
 
             itens_finais = itens_originais + [item_ajustado]
 
-            # Validar e corrigir categorias pai
-            itens_validados = self._validar_categorias_itens(itens_finais)
-            if itens_validados is None:
-                print("Operacao cancelada. Nenhuma cobranca foi alterada.")
-                return resumo
+            # Item original em categoria pai: a API recusaria a recriacao.
+            # Nao mexe nesta cobranca (sera pulada no passo 5).
+            invalidos = self._itens_com_categoria_pai(itens_originais)
+            if invalidos:
+                nome_cli = mapa_clientes.get(cliente_id, str(cliente_id))
+                print(f"  ⚠ Cobranca {cob['id']} ({nome_cli}) tem item(ns) em categoria pai "
+                      f"{[i['descricao'] for i in invalidos]} - sera PULADA.")
+                itens_por_cobranca.append(None)
+                continue
 
-            itens_por_cobranca.append(itens_validados)
+            itens_por_cobranca.append(itens_finais)
 
-        print("  Categorias OK.")
+        print("  Categorias verificadas.")
 
         # === PASSO 5: Deletar e Recriar cobrancas ===
         print("\n=== PASSO 5: Deletar e Recriar cobrancas ===")
@@ -555,6 +626,17 @@ class GestorCobrancas:
             
             cob_id = cob["id"]
             cliente_id = cob["cliente_id"]
+
+            if itens_finais is None:
+                resumo["falhas"] += 1
+                resumo["detalhes"].append({
+                    "cobranca_id_original": cob_id,
+                    "cliente_id": cliente_id,
+                    "cliente_nome": mapa_clientes.get(cliente_id, str(cliente_id)),
+                    "status": "PULADA_CATEGORIA_PAI",
+                    "motivo": "Item original em categoria pai; cobranca nao alterada",
+                })
+                continue
 
             # --- VERIFICACAO DE DUPLICIDADE (Seguranca) ---
             descricao_alvo = novo_item.get("descricao", "").strip()
@@ -596,13 +678,15 @@ class GestorCobrancas:
 
             # Recriar com todos os itens (ja validados)
             print(f"  Recriando com {len(itens_finais)} itens...")
-            
+
+            criada = False
             while True:
                 payload = self._montar_payload_cobranca(cob, itens_finais, dias_para_emissao)
                 nova_cob = self.criar_cobranca(payload)
 
                 if nova_cob and nova_cob.get("id"):
                     # SUCESSO
+                    criada = True
                     resumo["sucesso"] += 1
                     resumo["clientes_impactados"].add(cliente_id)
                     resumo["total_lancamentos"] += len(itens_finais)
@@ -634,8 +718,9 @@ class GestorCobrancas:
                     
                     print(f"\n    ⚠ ERRO DE VALIDACAO DETECTADO PELA API!")
                     print(f"    A API rejeitou alguns itens (provavelmente Categoria Pai).")
-                    
+
                     correcoes_feitas = False
+                    desistiu = False
                     
                     for idx, err in enumerate(itens_err):
                         if err is None:
@@ -654,29 +739,18 @@ class GestorCobrancas:
                             print(f"       Categoria ID Atual: {cat_id_atual}")
                             print(f"       Erro: {err}")
 
-                            # === AUTO-CORRECAO: Tentar usar subcategoria ===
-                            mapa_pai = self._carregar_mapa_categorias_pai()
-                            if int(cat_id_atual) in mapa_pai:
-                                info_pai = mapa_pai[int(cat_id_atual)]
-                                filhas = info_pai["filhas"]
-                                if filhas:
-                                    # Usa estrategia: pega sempre a primeira filha
-                                    # TODO: Poderia ser mais inteligente (tentar match de nome), mas por ora resolve o block.
-                                    nova_filha = filhas[0]
-                                    print(f"       🔧 AUTO-RESOLUCAO: A API probiu a categoria pai.")
-                                    print(f"       -> Substituindo por subcategoria: '{nova_filha['descricao']}' (ID {nova_filha['id']})")
-                                    
-                                    item_problematico["categoria_id"] = nova_filha["id"]
-                                    correcoes_feitas = True
-                                    continue # Item corrigido, vai pro proximo
-                            
-                            # Se não conseguiu auto-corrigir, pede ajuda ao usuário
+                            # Nao troca categoria automaticamente (escolheria a subcategoria errada).
+                            # Em modo automatico, desiste e a cobranca original e restaurada abaixo.
                             print("       Opcoes:")
                             print("       1 - Informar novo ID de Categoria (valido e folha)")
                             print("       2 - Remover este item da cobranca")
                             print("       0 - Desistir desta cobranca (vai constar como FALHA)")
                             
-                            opcao = input("       Escolha: ").strip()
+                            if auto_confirm:
+                                print("       [Modo Web] Cancelando automaticamente...")
+                                opcao = "0"
+                            else:
+                                opcao = input("       Escolha: ").strip()
                             
                             if opcao == "1":
                                 novo_cat_id = input("       Digite o novo ID da Categoria: ").strip()
@@ -705,19 +779,26 @@ class GestorCobrancas:
                                 resumo["falhas"] += 1
                                 resumo["detalhes"].append({
                                     "cobranca_id_original": cob_id,
+                                    "cliente_id": cliente_id,
+                                    "cliente_nome": mapa_clientes.get(cliente_id, str(cliente_id)),
                                     "status": "ABORTADO_PELO_USUARIO",
                                 })
-                                # Precisamos sair do loop while True (retry) e do loop for (erros)
-                                # Flag para sair do while
+                                desistiu = True
                                 break
-                    
-                    if correcoes_feitas:
+
+                    if correcoes_feitas and not desistiu:
                         print("\n    Tentando criar novamente com as correcoes...")
                         continue # Volta ao inicio do while True
-                    else:
-                        # Usuario desistiu ou nao corrigiu nada
-                        break # Sai do while True, conta como falha
-                        
+                    if not desistiu:
+                        resumo["falhas"] += 1
+                        resumo["detalhes"].append({
+                            "cobranca_id_original": cob_id,
+                            "cliente_id": cliente_id,
+                            "cliente_nome": mapa_clientes.get(cliente_id, str(cliente_id)),
+                            "status": "FALHA_CREATE_422",
+                        })
+                    break # Sai do while True, conta como falha
+
                 else:
                     # ERRO GENERICO (None)
                     resumo["falhas"] += 1
@@ -729,6 +810,16 @@ class GestorCobrancas:
                     })
                     break
 
+            # === ROLLBACK: cobranca foi apagada mas nao recriada ===
+            if not criada:
+                restaurada = self._restaurar_cobranca(cob, lancamentos_originais, dias_para_emissao)
+                ultimo = resumo["detalhes"][-1]
+                if restaurada:
+                    resumo["restauradas"] += 1
+                    ultimo["restaurada_id"] = restaurada["id"]
+                else:
+                    ultimo["restauracao"] = "FALHOU - recriar manualmente pelo backup"
+
         # === Resumo final ===
         data_execucao = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         clientes_set = resumo["clientes_impactados"]
@@ -739,6 +830,8 @@ class GestorCobrancas:
         print(f"  Data/Hora:            {data_execucao}")
         print(f"  Cobrancas recriadas:  {resumo['sucesso']}")
         print(f"  Cobrancas com falha:  {resumo['falhas']}")
+        if resumo["restauradas"]:
+            print(f"    (restauradas ao original: {resumo['restauradas']})")
         print(f"  Cobrancas ignoradas:  {resumo.get('ignoradas', 0)} (Duplicadas)")
         print(f"  Lancamentos totais:   {resumo['total_lancamentos']}")
         print(f"  Clientes impactados:  {len(clientes_set)}")
@@ -768,7 +861,7 @@ class GestorCobrancas:
 
     def remover_lancamento_de_cobrancas(self, clientes_ids, data_inicio, data_fim,
                                          filtro_remocao, conta_id=None,
-                                         mapa_clientes=None):
+                                         mapa_clientes=None, auto_confirm=False):
         """
         Remove lancamento(s) de cobrancas existentes (versao otimizada).
 
@@ -866,7 +959,11 @@ class GestorCobrancas:
             # === Confirmacao rapida ===
             print(f"\n  Cobrancas: {len(todas_cobrancas)} | "
                   f"Lancamentos a remover: {total_a_remover}")
-            confirmacao = input("  Digite 'SIM' para prosseguir: ")
+            if auto_confirm:
+                confirmacao = "SIM"
+            else:
+                confirmacao = input("  Digite 'SIM' para prosseguir: ")
+                
             if confirmacao != "SIM":
                 print("  Cancelado.")
                 return resumo
@@ -889,18 +986,19 @@ class GestorCobrancas:
                     else:
                         itens_mantidos.append(self._lancamento_para_item(lanc))
 
-                if itens_mantidos:
-                    itens_validados = self._validar_categorias_itens(itens_mantidos)
-                    if itens_validados is None:
-                        print("  Operacao cancelada. Nenhuma cobranca foi alterada.")
-                        return resumo
-                    itens_mantidos = itens_validados
+                # Pular (sem alterar) cobrancas que nao poderiam ser recriadas com seguranca
+                motivo_pular = None
+                if any(e["cobranca_id"] == cob["id"] for e in resumo["erros_busca_lanc"]):
+                    motivo_pular = "Lancamento(s) nao puderam ser lidos; recriar perderia itens"
+                elif itens_removidos and self._itens_com_categoria_pai(itens_mantidos):
+                    motivo_pular = "Item mantido em categoria pai; API recusaria a recriacao"
 
                 itens_por_cobranca.append({
                     "itens_mantidos": itens_mantidos,
                     "itens_removidos": itens_removidos,
+                    "pular": motivo_pular,
                 })
-            print("  Categorias OK.")
+            print("  Categorias verificadas.")
 
             # === PASSO 5: Deletar e Recriar ===
             print("[5/5] Processando cobrancas...")
@@ -911,13 +1009,29 @@ class GestorCobrancas:
                 dados_itens = itens_por_cobranca[i]
                 itens_mantidos = dados_itens["itens_mantidos"]
                 itens_removidos = dados_itens["itens_removidos"]
-                resumo["processadas"] += 1
 
                 cob_id = cob["id"]
                 cliente_id = cob["cliente_id"]
                 nome_cli = mapa_clientes.get(cliente_id, str(cliente_id))
 
                 print(f"\r  Processando: {i + 1}/{total_proc}", end="", flush=True)
+
+                # Nada a remover nesta cobranca: nao mexe nela
+                if not itens_removidos:
+                    continue
+
+                resumo["processadas"] += 1
+
+                if dados_itens["pular"]:
+                    resumo["falhas"] += 1
+                    resumo["detalhes"].append({
+                        "cobranca_id_original": cob_id,
+                        "cliente_id": cliente_id,
+                        "cliente_nome": nome_cli,
+                        "status": "FALHA_PULADA",
+                        "motivo": dados_itens["pular"] + " (cobranca nao alterada)",
+                    })
+                    continue
 
                 # Deletar original
                 params_del = {
@@ -966,13 +1080,21 @@ class GestorCobrancas:
                     })
                 else:
                     resumo["falhas"] += 1
-                    resumo["detalhes"].append({
+                    detalhe = {
                         "cobranca_id_original": cob_id,
                         "cliente_id": cliente_id,
                         "cliente_nome": nome_cli,
                         "status": "FALHA_CREATE",
                         "motivo": "Erro ao recriar cobranca na API",
-                    })
+                    }
+                    # Rollback: recria a cobranca original
+                    print()
+                    restaurada = self._restaurar_cobranca(cob, registro["lancamentos"])
+                    if restaurada:
+                        detalhe["motivo"] += f"; original restaurada (ID {restaurada['id']})"
+                    else:
+                        detalhe["motivo"] += "; RESTAURACAO FALHOU - recriar pelo backup"
+                    resumo["detalhes"].append(detalhe)
 
             print(f"\r  Processando: {total_proc}/{total_proc} - Concluido.          ")
 

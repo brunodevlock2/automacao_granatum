@@ -1,0 +1,25 @@
+{
+    "data_execucao": "2026-11-30 19:10:28",
+    "operacao": "ADICIONAR_LANCAMENTO",
+    "item_adicionado": {
+        "descricao": "Compras Classificados Divino Manto",
+        "categoria_id": 2148099,
+        "valor": 100.0,
+        "centro_custo_lucro_id": 308878
+    },
+    "periodo": {
+        "data_inicio": "2026-12-01",
+        "data_fim": "2026-12-31"
+    },
+    "cobrancas_recriadas": 0,
+    "cobrancas_com_falha": 1,
+    "total_lancamentos": 0,
+    "clientes_impactados": 0,
+    "lista_clientes": [],
+    "detalhes": [
+        {
+            "cobranca_id_original": 3811741,
+            "status": "ABORTADO_PELO_USUARIO"
+        }
+    ]
+}

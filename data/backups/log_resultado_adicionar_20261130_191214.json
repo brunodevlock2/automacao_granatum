@@ -1,0 +1,32 @@
+{
+    "data_execucao": "2026-11-30 19:12:14",
+    "operacao": "ADICIONAR_LANCAMENTO",
+    "item_adicionado": {
+        "descricao": "Compras Classificados Divino Manto",
+        "categoria_id": 2148103,
+        "valor": 50.0,
+        "centro_custo_lucro_id": 308878
+    },
+    "periodo": {
+        "data_inicio": "2026-12-01",
+        "data_fim": "2026-12-31"
+    },
+    "cobrancas_recriadas": 1,
+    "cobrancas_com_falha": 0,
+    "total_lancamentos": 15,
+    "clientes_impactados": 1,
+    "lista_clientes": [
+        3146722
+    ],
+    "detalhes": [
+        {
+            "cobranca_id_original": 3811907,
+            "cobranca_id_novo": 3811909,
+            "cliente_id": 3146722,
+            "cliente_nome": "Luciana Maria de Barros",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "355.21"
+        }
+    ]
+}

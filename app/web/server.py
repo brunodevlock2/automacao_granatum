@@ -172,6 +172,7 @@ async def executar_adicionar(req: AdicionarRequest):
             conta_id=config.CONTA_ID_PADRAO,
             mapa_clientes=mapa_clientes,
             dias_para_emissao=req.dias_para_emissao,
+            auto_confirm=True,
         )
 
     run_with_logging(task)
@@ -200,6 +201,7 @@ async def executar_remover(req: RemoverRequest):
             filtro_remocao=filtro,
             conta_id=config.CONTA_ID_PADRAO,
             mapa_clientes=mapa_clientes,
+            auto_confirm=True,
         )
 
     run_with_logging(task)
