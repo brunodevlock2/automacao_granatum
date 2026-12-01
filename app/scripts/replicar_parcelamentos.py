@@ -119,7 +119,6 @@ def duplicar_parcelamentos_corrigido():
                 novo_item=novo_item,
                 conta_id=config.CONTA_ID_PADRAO,
                 mapa_clientes=mapa_anti_casal, # Força com que 'casal' não seja ativado de forma invisível
-                dias_para_emissao=None
             )
             print("----------------------------------------------------------------")
             

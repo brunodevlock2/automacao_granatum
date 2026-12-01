@@ -156,9 +156,6 @@ async function submitAdicionar() {
     
     const ccl = document.getElementById('add-centro-custo').value;
     if (ccl && ccl !== '0') payload.centro_custo_id = parseInt(ccl);
-    
-    const dias = document.getElementById('add-dias').value;
-    if (dias) payload.dias_para_emissao = parseInt(dias);
 
     await postAction('/api/executar/adicionar', payload);
 }

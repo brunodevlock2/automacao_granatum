@@ -50,6 +50,12 @@ CLIENTES_DIR = os.path.join(BASE_DIR, "data", "clientes")
 # Tipo de cobrança padrão (opções: 'boleto', 'cartao_credito', 'pix')
 TIPO_COBRANCA_PADRAO = "boleto"
 
+# Regra FIXA para toda cobrança criada/recriada pelo sistema:
+# vencimento sempre no dia 10 do mês da cobrança e emissão/envio do boleto
+# 8 dias antes do vencimento (ex.: vence 10/12 -> emitido 02/12).
+DIA_VENCIMENTO_PADRAO = 10
+DIAS_PARA_EMISSAO_PADRAO = 8
+
 # Diretório para backups
 BACKUP_DIR = os.path.join(BASE_DIR, "data", "backups")
 

@@ -185,27 +185,30 @@ class GestorCobrancas:
 
         return item
 
-    def _montar_payload_cobranca(self, cobranca_original, itens_lista, dias_para_emissao=None):
+    @staticmethod
+    def _vencimento_padrao(data_vencimento_original):
+        """Mesmo mes/ano da cobranca original, sempre no dia config.DIA_VENCIMENTO_PADRAO."""
+        ano, mes = str(data_vencimento_original)[:7].split("-")
+        return f"{ano}-{mes}-{config.DIA_VENCIMENTO_PADRAO:02d}"
+
+    def _montar_payload_cobranca(self, cobranca_original, itens_lista):
         """
         Monta o payload para POST /cobrancas com base na cobranca original
-        e uma lista de itens.
+        e uma lista de itens. Aplica a regra fixa do config: vencimento no
+        dia DIA_VENCIMENTO_PADRAO e emissao DIAS_PARA_EMISSAO_PADRAO dias antes.
         """
-        payload = {
+        return {
             "conta_id": cobranca_original["conta_id"],
             "cliente_id": cobranca_original["cliente_id"],
-            "data_vencimento": cobranca_original["data_vencimento"],
+            "data_vencimento": self._vencimento_padrao(cobranca_original["data_vencimento"]),
             "tipo_cobranca": config.TIPO_COBRANCA_PADRAO,
             "pagamento_automatico": True,
             "cobrar_juros": False,
             "itens": itens_lista,
+            # tipo_emissao 2 = agendar/emitir de acordo com dias_para_emissao
+            "tipo_emissao": 2,
+            "dias_para_emissao": config.DIAS_PARA_EMISSAO_PADRAO,
         }
-
-        if dias_para_emissao is not None:
-            # tipo_emissao 2 = Agendar/Emitir de acordo com dias_para_emissao
-            payload["dias_para_emissao"] = dias_para_emissao
-            payload["tipo_emissao"] = 2
-
-        return payload
 
     @staticmethod
     def _lancamento_corresponde_filtro(lancamento, filtro):
@@ -311,7 +314,7 @@ class GestorCobrancas:
                 return True
             print("  ID invalido (ou tambem e categoria pai). Tente novamente.")
 
-    def _restaurar_cobranca(self, cobranca_original, lancamentos_originais, dias_para_emissao=None):
+    def _restaurar_cobranca(self, cobranca_original, lancamentos_originais):
         """
         Recria a cobranca com os itens originais (rollback apos delete bem-sucedido
         e recriacao com falha). Retorna o dict da nova cobranca ou None.
@@ -321,7 +324,7 @@ class GestorCobrancas:
         if not itens:
             return None
         print(f"  ↩ Restaurando cobranca original (cliente {cobranca_original['cliente_id']})...")
-        payload = self._montar_payload_cobranca(cobranca_original, itens, dias_para_emissao)
+        payload = self._montar_payload_cobranca(cobranca_original, itens)
         resultado = self._api_post("cobrancas", payload)
         if resultado and isinstance(resultado, dict) and resultado.get("id"):
             print(f"    Restaurada: ID {resultado['id']}, valor R${resultado.get('valor', '?')}")
@@ -499,7 +502,7 @@ class GestorCobrancas:
 
     def adicionar_lancamento_a_cobrancas(self, clientes_ids, data_inicio, data_fim,
                                           novo_item, conta_id=None, mapa_clientes=None,
-                                          dias_para_emissao=None, auto_confirm=False,
+                                          auto_confirm=False,
                                           dobrar_casal=True):
         """
         Adiciona um lancamento a cobrancas existentes.
@@ -686,7 +689,7 @@ class GestorCobrancas:
 
             criada = False
             while True:
-                payload = self._montar_payload_cobranca(cob, itens_finais, dias_para_emissao)
+                payload = self._montar_payload_cobranca(cob, itens_finais)
                 nova_cob = self.criar_cobranca(payload)
 
                 if nova_cob and nova_cob.get("id"):
@@ -817,7 +820,7 @@ class GestorCobrancas:
 
             # === ROLLBACK: cobranca foi apagada mas nao recriada ===
             if not criada:
-                restaurada = self._restaurar_cobranca(cob, lancamentos_originais, dias_para_emissao)
+                restaurada = self._restaurar_cobranca(cob, lancamentos_originais)
                 ultimo = resumo["detalhes"][-1]
                 if restaurada:
                     resumo["restauradas"] += 1
@@ -858,6 +861,117 @@ class GestorCobrancas:
             "detalhes": resumo["detalhes"],
         }
         self.salvar_backup(backup_completo, "log_resultado_adicionar")
+        return resumo
+
+    # =============================================
+    #  FLUXO: REAGENDAR emissao (regra fixa do config)
+    # =============================================
+
+    def reagendar_emissao_cobrancas(self, clientes_ids, data_inicio, data_fim, conta_id=None,
+                                    mapa_clientes=None, auto_confirm=False):
+        """
+        A API nao permite alterar cobranca existente (sem PUT/PATCH). Para mudar
+        a antecedencia de emissao, cancela e recria cada cobranca 'Agendado' com
+        os mesmos itens, aplicando a regra fixa de vencimento/emissao do config.
+        Rollback automatico em falha.
+
+        Seguranca: so recria se a soma dos itens lidos bater com o valor da
+        cobranca (garante que nenhum lancamento ficou de fora).
+        """
+        mapa_clientes = mapa_clientes or {}
+        dias_para_emissao = config.DIAS_PARA_EMISSAO_PADRAO
+        resumo = {"sucesso": 0, "falhas": 0, "puladas": 0, "restauradas": 0, "detalhes": []}
+
+        def nome(cid):
+            return mapa_clientes.get(cid, str(cid))
+
+        print("\n=== PASSO 1: Buscando cobrancas ===")
+        cobrancas = self.buscar_cobrancas_todos_clientes(clientes_ids, data_inicio, data_fim, conta_id)
+        if not cobrancas:
+            print("Nenhuma cobranca encontrada.")
+            return resumo
+
+        print("\n=== PASSO 2: Lendo lancamentos e conferindo valores ===")
+        registros = []
+        for cob in cobrancas:
+            motivo = None
+            lancs = []
+            if cob.get("status_descricao") != "Agendado":
+                motivo = f"Status '{cob.get('status_descricao')}' (so 'Agendado' e reagendada)"
+            else:
+                lancs = self.buscar_lancamentos_da_cobranca(cob)
+                itens = [self._lancamento_para_item(l) for l in lancs
+                         if not self._is_taxa_automatica_boleto(l)]
+                soma = round(sum(i["valor"] for i in itens), 2)
+                if not itens or abs(soma - float(cob["valor"])) > 0.009:
+                    motivo = f"Soma dos itens R${soma} difere do valor R${cob['valor']}"
+                elif self._itens_com_categoria_pai(itens):
+                    motivo = "Item em categoria pai; API recusaria a recriacao"
+            if motivo:
+                print(f"  ⚠ {nome(cob['cliente_id'])}: PULADA - {motivo}")
+            registros.append({"cobranca": cob, "lancamentos": lancs, "pular": motivo})
+
+        print("\n=== PASSO 3: Salvando backup ===")
+        self.salvar_backup(registros, "backup_antes_reagendar")
+
+        a_processar = [r for r in registros if not r["pular"]]
+        print(f"\nResumo: {len(a_processar)} cobranca(s) serao recriadas com emissao "
+              f"{dias_para_emissao} dias antes do vencimento; {len(registros) - len(a_processar)} pulada(s).")
+        confirmacao = "SIM" if auto_confirm else input("Digite 'SIM' para prosseguir: ")
+        if confirmacao != "SIM":
+            print("Operacao cancelada.")
+            return resumo
+
+        print("\n=== PASSO 4: Cancelar e recriar ===")
+        for reg in registros:
+            cob = reg["cobranca"]
+            cid = cob["cliente_id"]
+            det = {"cobranca_id_original": cob["id"], "cliente_id": cid, "cliente_nome": nome(cid)}
+
+            if reg["pular"]:
+                resumo["puladas"] += 1
+                resumo["detalhes"].append({**det, "status": "PULADA", "motivo": reg["pular"]})
+                continue
+
+            itens = [self._lancamento_para_item(l) for l in reg["lancamentos"]
+                     if not self._is_taxa_automatica_boleto(l)]
+
+            print(f"\n--- {nome(cid)} (cobranca {cob['id']}, R${cob['valor']}) ---")
+            if not self.deletar_cobranca(cob["id"], excluir_lancamentos=True):
+                resumo["falhas"] += 1
+                resumo["detalhes"].append({**det, "status": "FALHA_DELETE"})
+                continue
+
+            nova = self.criar_cobranca(self._montar_payload_cobranca(cob, itens))
+            if nova and nova.get("id"):
+                resumo["sucesso"] += 1
+                resumo["detalhes"].append({**det, "status": "OK", "cobranca_id_novo": nova["id"],
+                                           "valor_novo": str(nova.get("valor"))})
+                if str(nova.get("valor")) != str(cob["valor"]):
+                    print(f"    ⚠ Valor mudou: R${cob['valor']} -> R${nova.get('valor')}")
+                continue
+
+            resumo["falhas"] += 1
+            restaurada = self._restaurar_cobranca(cob, reg["lancamentos"])
+            if restaurada:
+                resumo["restauradas"] += 1
+                det["restaurada_id"] = restaurada["id"]
+            else:
+                det["restauracao"] = "FALHOU - recriar manualmente pelo backup"
+            resumo["detalhes"].append({**det, "status": "FALHA_CREATE"})
+
+        data_execucao = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        print(f"\n{'=' * 55}")
+        print(f"  RESUMO - REAGENDAR EMISSAO ({dias_para_emissao} dias antes)")
+        print(f"{'=' * 55}")
+        print(f"  Recriadas:   {resumo['sucesso']}")
+        print(f"  Falhas:      {resumo['falhas']} (restauradas ao original: {resumo['restauradas']})")
+        print(f"  Puladas:     {resumo['puladas']}")
+        print(f"{'=' * 55}")
+        self.salvar_backup({"data_execucao": data_execucao, "operacao": "REAGENDAR_EMISSAO",
+                            "dias_para_emissao": dias_para_emissao,
+                            "periodo": {"data_inicio": data_inicio, "data_fim": data_fim},
+                            **resumo}, "log_resultado_reagendar")
         return resumo
 
     # =============================================

@@ -1,0 +1,23 @@
+{
+    "data_execucao": "2026-12-01 15:32:49",
+    "operacao": "REAGENDAR_EMISSAO",
+    "dias_para_emissao": 8,
+    "periodo": {
+        "data_inicio": "2026-12-01",
+        "data_fim": "2026-12-31"
+    },
+    "sucesso": 1,
+    "falhas": 0,
+    "puladas": 0,
+    "restauradas": 0,
+    "detalhes": [
+        {
+            "cobranca_id_original": 3812497,
+            "cliente_id": 3146718,
+            "cliente_nome": "Lenita Bechara Medeiros",
+            "status": "OK",
+            "cobranca_id_novo": 3812754,
+            "valor_novo": "540.21"
+        }
+    ]
+}

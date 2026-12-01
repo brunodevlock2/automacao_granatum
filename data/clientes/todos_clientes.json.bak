@@ -16,7 +16,11 @@
     "id": 3146654
   },
   {
-    "nome": "Alexandre de Freitas Guimarães - Casal",
+    "nome": "Alexandre Cesar Bueno",
+    "id": 3993804
+  },
+  {
+    "nome": "Alexandre de Freitas Guimarães",
     "id": 3146655
   },
   {
@@ -26,10 +30,6 @@
   {
     "nome": "Amarilia Nogueira Machado",
     "id": 3146657
-  },
-  {
-    "nome": "Ana Beatriz de Alcantara Rocha",
-    "id": 3146658
   },
   {
     "nome": "Ana Carolina Silva Rocha",
@@ -50,10 +50,6 @@
   {
     "nome": "Aquiles Gobbi Fernandes",
     "id": 3146664
-  },
-  {
-    "nome": "Beatriz de Castro Fernandes",
-    "id": 3146666
   },
   {
     "nome": "Bruna Brandão",
@@ -88,6 +84,10 @@
     "id": 3146673
   },
   {
+    "nome": "Celio da Costa Junior",
+    "id": 3993723
+  },
+  {
     "nome": "Claudio Machado de Almeida",
     "id": 3146676
   },
@@ -110,6 +110,10 @@
   {
     "nome": "Daniel Jorge Pereira Telles - Casal",
     "id": 3146679
+  },
+  {
+    "nome": "Daniel Julio de Carvalho Siqueira",
+    "id": 4030767
   },
   {
     "nome": "Daniel Lopes Alves",
@@ -144,6 +148,10 @@
     "id": 3146690
   },
   {
+    "nome": "Estela Barros Spoladore",
+    "id": 4027754
+  },
+  {
     "nome": "Felipe Bechara Medeiros Giesteira",
     "id": 3146693
   },
@@ -176,12 +184,16 @@
     "id": 3720323
   },
   {
-    "nome": "Gabriel Eduardo Bezerra",
+    "nome": "Gabriel Eduardo Bezerra (Casal)",
     "id": 3146698
   },
   {
     "nome": "Geovane Ponciano Ferreira",
     "id": 3146699
+  },
+  {
+    "nome": "Gilson Oliveira Santos",
+    "id": 4038703
   },
   {
     "nome": "Glaucia Maria de Castro Mendes",
@@ -220,8 +232,8 @@
     "id": 3146712
   },
   {
-    "nome": "Josias Gomes Torres Neto",
-    "id": 3312976
+    "nome": "José James Alves",
+    "id": 4056766
   },
   {
     "nome": "João Felipe Domingues Bezerra - Casal",
@@ -234,6 +246,10 @@
   {
     "nome": "João Mateus do Nascimento Neto - Casal",
     "id": 3146710
+  },
+  {
+    "nome": "Kalel Dias Bueno",
+    "id": 3993925
   },
   {
     "nome": "Kashi Luis dos Santos Galvão - Casal",
@@ -252,16 +268,16 @@
     "id": 3146718
   },
   {
-    "nome": "Luan Santos de Araújo (Casal)",
-    "id": 3146720
-  },
-  {
-    "nome": "Lucas Carvalho Vega",
+    "nome": "Lucas Carvalho Vega - Casal",
     "id": 3146721
   },
   {
     "nome": "Lucas Marques Meneses",
     "id": 3371061
+  },
+  {
+    "nome": "Luciana Caetano",
+    "id": 3990392
   },
   {
     "nome": "Luciana Maria de Barros",
@@ -322,10 +338,6 @@
   {
     "nome": "Maurício Uyeda",
     "id": 3146737
-  },
-  {
-    "nome": "Melissa Montovani Telles",
-    "id": 3146738
   },
   {
     "nome": "Morena Selerges Barbosa Louzada",
@@ -398,10 +410,6 @@
   {
     "nome": "Tania Andreia Uczay",
     "id": 3679765
-  },
-  {
-    "nome": "Taynan Mina Muniz",
-    "id": 3146760
   },
   {
     "nome": "Thalles Janones da Silva",

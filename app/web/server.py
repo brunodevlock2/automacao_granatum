@@ -111,7 +111,6 @@ class AdicionarRequest(BaseModel):
     categoria_id: int
     valor: float
     centro_custo_id: Optional[int] = None
-    dias_para_emissao: Optional[int] = None
 
 class RemoverRequest(BaseModel):
     lista_arquivo: str
@@ -171,7 +170,6 @@ async def executar_adicionar(req: AdicionarRequest):
             novo_item=novo_item,
             conta_id=config.CONTA_ID_PADRAO,
             mapa_clientes=mapa_clientes,
-            dias_para_emissao=req.dias_para_emissao,
             auto_confirm=True,
         )
 
