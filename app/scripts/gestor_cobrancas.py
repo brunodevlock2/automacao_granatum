@@ -499,9 +499,11 @@ class GestorCobrancas:
 
     def adicionar_lancamento_a_cobrancas(self, clientes_ids, data_inicio, data_fim,
                                           novo_item, conta_id=None, mapa_clientes=None,
-                                          dias_para_emissao=None, auto_confirm=False):
+                                          dias_para_emissao=None, auto_confirm=False,
+                                          dobrar_casal=True):
         """
         Adiciona um lancamento a cobrancas existentes.
+        dobrar_casal=False lanca o valor exato mesmo para clientes 'Casal'.
 
         Passos:
         1. Busca cobrancas de todos os clientes no periodo
@@ -592,9 +594,12 @@ class GestorCobrancas:
             itens_originais = [self._lancamento_para_item(l) for l in lancs_filtrados]
 
             # Ajustar valor para Casal
-            item_ajustado, eh_casal = self._ajustar_valor_casal(
-                novo_item, cliente_id, mapa_clientes
-            )
+            if dobrar_casal:
+                item_ajustado, eh_casal = self._ajustar_valor_casal(
+                    novo_item, cliente_id, mapa_clientes
+                )
+            else:
+                item_ajustado, eh_casal = dict(novo_item), False
             if eh_casal:
                 nome_cli = mapa_clientes.get(cliente_id, str(cliente_id))
                 print(f"  Cliente {nome_cli}: valor x2 -> R${item_ajustado['valor']}")

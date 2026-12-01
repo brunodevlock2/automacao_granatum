@@ -1,0 +1,32 @@
+{
+    "data_execucao": "2026-12-01 13:33:12",
+    "operacao": "ADICIONAR_LANCAMENTO",
+    "item_adicionado": {
+        "descricao": "Itens Nossa Loja",
+        "categoria_id": 2521767,
+        "valor": 80.0,
+        "centro_custo_lucro_id": 308875
+    },
+    "periodo": {
+        "data_inicio": "2026-12-01",
+        "data_fim": "2026-12-31"
+    },
+    "cobrancas_recriadas": 1,
+    "cobrancas_com_falha": 0,
+    "total_lancamentos": 16,
+    "clientes_impactados": 1,
+    "lista_clientes": [
+        3146728
+    ],
+    "detalhes": [
+        {
+            "cobranca_id_original": 3811818,
+            "cobranca_id_novo": 3812502,
+            "cliente_id": 3146728,
+            "cliente_nome": "Luiz Bernadino Nogueira - Casal",
+            "status": "OK",
+            "itens_count": 16,
+            "valor_novo": "714.53"
+        }
+    ]
+}

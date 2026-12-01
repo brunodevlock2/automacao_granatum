@@ -1,0 +1,32 @@
+{
+    "data_execucao": "2026-12-01 13:32:58",
+    "operacao": "ADICIONAR_LANCAMENTO",
+    "item_adicionado": {
+        "descricao": "Itens Nossa Loja",
+        "categoria_id": 2521767,
+        "valor": 80.0,
+        "centro_custo_lucro_id": 308875
+    },
+    "periodo": {
+        "data_inicio": "2026-12-01",
+        "data_fim": "2026-12-31"
+    },
+    "cobrancas_recriadas": 1,
+    "cobrancas_com_falha": 0,
+    "total_lancamentos": 15,
+    "clientes_impactados": 1,
+    "lista_clientes": [
+        3146726
+    ],
+    "detalhes": [
+        {
+            "cobranca_id_original": 3811817,
+            "cobranca_id_novo": 3812501,
+            "cliente_id": 3146726,
+            "cliente_nome": "Luis Fernando Giesteira - Casal",
+            "status": "OK",
+            "itens_count": 15,
+            "valor_novo": "724.53"
+        }
+    ]
+}
