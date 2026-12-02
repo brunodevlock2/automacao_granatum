@@ -6,6 +6,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'
 from app.api.api_client import GranatumClient
 from app.config import config
 import json
+import re
 import time
 from datetime import datetime
 
@@ -34,6 +35,7 @@ class GestorCobrancas:
         self.rate_limiter = RateLimiter()
         self.backup_dir = getattr(config, "BACKUP_DIR", "backups")
         self._categorias_pai = None  # cache do mapa de categorias pai
+        self._emails_clientes = None  # cache {cliente_id: email}
 
     # =============================================
     #  Wrappers de API com rate limiting
@@ -191,12 +193,43 @@ class GestorCobrancas:
         ano, mes = str(data_vencimento_original)[:7].split("-")
         return f"{ano}-{mes}-{config.DIA_VENCIMENTO_PADRAO:02d}"
 
+    def _email_cliente(self, cliente_id):
+        """E-mail do cadastro do cliente (cache de GET /clientes)."""
+        if self._emails_clientes is None:
+            clientes = self._api_get("clientes") or []
+            self._emails_clientes = {c["id"]: self._normalizar_emails(c.get("email"))
+                                     for c in clientes}
+        return self._emails_clientes.get(cliente_id, "")
+
+    @staticmethod
+    def _normalizar_emails(texto):
+        """
+        A API so aceita varios e-mails separados por virgula SEM espaco
+        ('a@x.com,b@y.com'). Normaliza e descarta enderecos invalidos.
+        """
+        partes = [p.strip() for p in re.split(r"[,;\s]+", texto or "") if p.strip()]
+        validos = [p for p in partes if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", p)]
+        return ",".join(validos)
+
     def _montar_payload_cobranca(self, cobranca_original, itens_lista):
         """
         Monta o payload para POST /cobrancas com base na cobranca original
         e uma lista de itens. Aplica a regra fixa do config: vencimento no
-        dia DIA_VENCIMENTO_PADRAO e emissao DIAS_PARA_EMISSAO_PADRAO dias antes.
+        dia DIA_VENCIMENTO_PADRAO, emissao DIAS_PARA_EMISSAO_PADRAO dias antes
+        e envio automatico por e-mail (campo 'email' = e-mail do cadastro).
         """
+        payload = self._payload_base(cobranca_original, itens_lista)
+        if getattr(config, "ENVIAR_EMAIL_AUTOMATICO", True):
+            email = (self._email_cliente(cobranca_original["cliente_id"])
+                     or self._normalizar_emails(cobranca_original.get("email")))
+            if email:
+                payload["email"] = email
+            else:
+                print(f"    ⚠ Cliente {cobranca_original['cliente_id']} sem e-mail no cadastro: "
+                      f"boleto NAO sera enviado automaticamente.")
+        return payload
+
+    def _payload_base(self, cobranca_original, itens_lista):
         return {
             "conta_id": cobranca_original["conta_id"],
             "cliente_id": cobranca_original["cliente_id"],
@@ -325,10 +358,16 @@ class GestorCobrancas:
             return None
         print(f"  ↩ Restaurando cobranca original (cliente {cobranca_original['cliente_id']})...")
         payload = self._montar_payload_cobranca(cobranca_original, itens)
-        resultado = self._api_post("cobrancas", payload)
-        if resultado and isinstance(resultado, dict) and resultado.get("id"):
-            print(f"    Restaurada: ID {resultado['id']}, valor R${resultado.get('valor', '?')}")
-            return resultado
+        # 2a tentativa sem e-mail: um e-mail recusado nao pode deixar o cliente sem cobranca
+        tentativas = [payload]
+        if "email" in payload:
+            tentativas.append({k: v for k, v in payload.items() if k != "email"})
+        for i, tentativa in enumerate(tentativas):
+            resultado = self._api_post("cobrancas", tentativa)
+            if resultado and isinstance(resultado, dict) and resultado.get("id"):
+                aviso = " (SEM envio automatico de e-mail)" if i > 0 else ""
+                print(f"    Restaurada: ID {resultado['id']}, valor R${resultado.get('valor', '?')}{aviso}")
+                return resultado
         print(f"    !!! FALHA AO RESTAURAR. Recrie manualmente a partir do backup "
               f"(cobranca original {cobranca_original['id']}).")
         return None

@@ -1,0 +1,22 @@
+{
+    "data_execucao": "2026-12-01 19:45:19",
+    "operacao": "REAGENDAR_EMISSAO",
+    "dias_para_emissao": 8,
+    "periodo": {
+        "data_inicio": "2026-12-01",
+        "data_fim": "2026-12-31"
+    },
+    "sucesso": 0,
+    "falhas": 1,
+    "puladas": 0,
+    "restauradas": 0,
+    "detalhes": [
+        {
+            "cobranca_id_original": 3812754,
+            "cliente_id": 3146718,
+            "cliente_nome": "Lenita Bechara Medeiros",
+            "restauracao": "FALHOU - recriar manualmente pelo backup",
+            "status": "FALHA_CREATE"
+        }
+    ]
+}

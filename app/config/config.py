@@ -56,6 +56,10 @@ TIPO_COBRANCA_PADRAO = "boleto"
 DIA_VENCIMENTO_PADRAO = 10
 DIAS_PARA_EMISSAO_PADRAO = 8
 
+# Envia o boleto por e-mail automaticamente (aviso na emissão + lembretes),
+# usando o e-mail do cadastro do cliente no Granatum.
+ENVIAR_EMAIL_AUTOMATICO = True
+
 # Diretório para backups
 BACKUP_DIR = os.path.join(BASE_DIR, "data", "backups")
 
